@@ -1,0 +1,2088 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Reservas</title>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Crimson+Pro:wght@400;600;700&family=Work+Sans:wght@400;500;600;700&display=swap">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #2D5A4A;
+            --primary-light: #3D7A60;
+            --primary-dark: #1D3A2A;
+            --accent: #D4A574;
+            --accent-light: #E8C9A0;
+            --text: #1A1A1A;
+            --text-light: #6B6B6B;
+            --bg: #FAF8F5;
+            --white: #FFFFFF;
+            --border: #E5E0D8;
+            --success: #4A7C59;
+            --warning: #D4A574;
+            --danger: #B8614A;
+            --shadow: rgba(45, 90, 74, 0.08);
+            --shadow-lg: rgba(45, 90, 74, 0.12);
+        }
+
+        body {
+            font-family: 'Work Sans', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+
+        /* Header */
+        .header {
+            background: var(--white);
+            border-bottom: 1px solid var(--border);
+            padding: 1.5rem 0;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 2px 20px var(--shadow);
+        }
+
+        .header-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 2rem;
+        }
+
+        .logo-section {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .logo {
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, var(--primary), var(--primary-light));
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            color: var(--white);
+            box-shadow: 0 4px 12px rgba(45, 90, 74, 0.2);
+        }
+
+        .business-name {
+            font-family: 'Crimson Pro', serif;
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--text);
+            letter-spacing: -0.3px;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+        }
+
+        .btn {
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 0.95rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            text-decoration: none;
+            font-family: 'Work Sans', sans-serif;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: var(--white);
+            box-shadow: 0 4px 12px rgba(45, 90, 74, 0.2);
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-dark);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(45, 90, 74, 0.3);
+        }
+
+        .btn-secondary {
+            background: var(--white);
+            color: var(--primary);
+            border: 2px solid var(--primary);
+        }
+
+        .btn-secondary:hover {
+            background: var(--primary);
+            color: var(--white);
+            transform: translateY(-2px);
+        }
+
+        .btn-accent {
+            background: var(--accent);
+            color: var(--white);
+        }
+
+        .btn-accent:hover {
+            background: var(--primary);
+            transform: translateY(-2px);
+        }
+
+        .btn-sm {
+            padding: 0.5rem 1rem;
+            font-size: 0.85rem;
+        }
+
+        .btn-danger {
+            background: var(--danger);
+            color: var(--white);
+        }
+
+        .btn-danger:hover {
+            background: #9A5039;
+        }
+
+        /* Container */
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 3rem 2rem;
+        }
+
+        /* Admin Panel */
+        .admin-panel {
+            background: var(--white);
+            border-radius: 16px;
+            padding: 2.5rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 8px 30px var(--shadow-lg);
+            border: 1px solid var(--border);
+        }
+
+        .admin-title {
+            font-family: 'Crimson Pro', serif;
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 1.5rem;
+            color: var(--text);
+            border-bottom: 2px solid var(--accent);
+            padding-bottom: 1rem;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 2rem;
+            border-bottom: 1px solid var(--border);
+            overflow-x: auto;
+            flex-wrap: wrap;
+        }
+
+        .tab {
+            padding: 1rem 1.5rem;
+            background: none;
+            border: none;
+            font-weight: 600;
+            cursor: pointer;
+            color: var(--text-light);
+            border-bottom: 3px solid transparent;
+            transition: all 0.3s ease;
+            white-space: nowrap;
+            font-family: 'Work Sans', sans-serif;
+        }
+
+        .tab.active {
+            color: var(--primary);
+            border-bottom-color: var(--primary);
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+            animation: fadeIn 0.4s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Form Groups */
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            color: var(--text);
+        }
+
+        input[type="text"],
+        input[type="email"],
+        input[type="tel"],
+        input[type="number"],
+        input[type="time"],
+        input[type="date"],
+        textarea,
+        select {
+            width: 100%;
+            padding: 0.875rem;
+            border: 2px solid var(--border);
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            font-family: 'Work Sans', sans-serif;
+            background: var(--white);
+        }
+
+        input:focus,
+        textarea:focus,
+        select:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(45, 90, 74, 0.1);
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        /* Color Picker */
+        input[type="color"] {
+            width: 60px;
+            height: 40px;
+            border: 2px solid var(--border);
+            border-radius: 8px;
+            cursor: pointer;
+        }
+
+        /* Services Grid */
+        .services-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 1.5rem;
+            margin-top: 1.5rem;
+        }
+
+        .service-card {
+            background: var(--bg);
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            padding: 1.5rem;
+            transition: all 0.3s ease;
+        }
+
+        .service-card:hover {
+            border-color: var(--primary);
+            box-shadow: 0 4px 20px var(--shadow);
+            transform: translateY(-2px);
+        }
+
+        .service-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 1rem;
+        }
+
+        .service-name {
+            font-family: 'Crimson Pro', serif;
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: var(--text);
+        }
+
+        .service-price {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .service-duration {
+            color: var(--text-light);
+            font-size: 0.9rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .service-actions {
+            display: flex;
+            gap: 0.5rem;
+            margin-top: 1rem;
+        }
+
+        /* Schedule Grid */
+        .schedule-grid {
+            display: grid;
+            gap: 1rem;
+            margin-top: 1.5rem;
+        }
+
+        .schedule-day {
+            background: var(--bg);
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            padding: 1.5rem;
+        }
+
+        .schedule-day-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .day-name {
+            font-weight: 600;
+            color: var(--text);
+            font-size: 1.1rem;
+        }
+
+        .toggle-switch {
+            position: relative;
+            display: inline-block;
+            width: 50px;
+            height: 26px;
+        }
+
+        .toggle-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #ccc;
+            transition: .3s;
+            border-radius: 26px;
+        }
+
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 18px;
+            width: 18px;
+            left: 4px;
+            bottom: 4px;
+            background-color: white;
+            transition: .3s;
+            border-radius: 50%;
+        }
+
+        input:checked + .slider {
+            background-color: var(--primary);
+        }
+
+        input:checked + .slider:before {
+            transform: translateX(24px);
+        }
+
+        .time-inputs {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+
+        /* Reservations List */
+        .reservations-list {
+            display: grid;
+            gap: 1rem;
+            margin-top: 1.5rem;
+        }
+
+        .reservation-card {
+            background: var(--white);
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            padding: 1.5rem;
+            display: grid;
+            grid-template-columns: auto 1fr auto;
+            gap: 1.5rem;
+            align-items: center;
+            transition: all 0.3s ease;
+        }
+
+        .reservation-card:hover {
+            border-color: var(--primary);
+            box-shadow: 0 4px 20px var(--shadow);
+        }
+
+        .reservation-date {
+            background: var(--primary);
+            color: var(--white);
+            padding: 1rem;
+            border-radius: 8px;
+            text-align: center;
+            min-width: 80px;
+        }
+
+        .reservation-day {
+            font-size: 2rem;
+            font-weight: 700;
+            line-height: 1;
+        }
+
+        .reservation-month {
+            font-size: 0.85rem;
+            opacity: 0.9;
+        }
+
+        .reservation-info {
+            display: grid;
+            gap: 0.3rem;
+        }
+
+        .reservation-customer {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--text);
+        }
+
+        .reservation-service {
+            color: var(--primary);
+            font-weight: 500;
+        }
+
+        .reservation-details {
+            color: var(--text-light);
+            font-size: 0.9rem;
+        }
+
+        .reservation-actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 0.3rem 0.8rem;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-top: 0.5rem;
+        }
+
+        .status-pending {
+            background: #FFF3CD;
+            color: #856404;
+        }
+
+        .status-confirmed {
+            background: #D1E7DD;
+            color: #0F5132;
+        }
+
+        .status-cancelled {
+            background: #F8D7DA;
+            color: #842029;
+        }
+
+        /* Customer View */
+        .booking-section {
+            background: var(--white);
+            border-radius: 16px;
+            padding: 2.5rem;
+            box-shadow: 0 8px 30px var(--shadow-lg);
+            border: 1px solid var(--border);
+        }
+
+        .section-title {
+            font-family: 'Crimson Pro', serif;
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 1.5rem;
+            color: var(--text);
+        }
+
+        .service-selector {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .service-option {
+            background: var(--bg);
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            padding: 1.5rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .service-option:hover {
+            border-color: var(--primary);
+            transform: translateY(-2px);
+        }
+
+        .service-option.selected {
+            border-color: var(--primary);
+            background: rgba(45, 90, 74, 0.05);
+            box-shadow: 0 4px 20px var(--shadow);
+        }
+
+        .calendar-container {
+            margin-bottom: 2rem;
+        }
+
+        .calendar-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .calendar-month {
+            font-family: 'Crimson Pro', serif;
+            font-size: 1.5rem;
+            font-weight: 600;
+        }
+
+        .calendar-nav {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .calendar-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 0.5rem;
+        }
+
+        .calendar-day-header {
+            text-align: center;
+            padding: 0.5rem;
+            font-weight: 600;
+            color: var(--text-light);
+            font-size: 0.9rem;
+        }
+
+        .calendar-day {
+            aspect-ratio: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 2px solid var(--border);
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 500;
+        }
+
+        .calendar-day:hover:not(.disabled):not(.other-month) {
+            border-color: var(--primary);
+            background: rgba(45, 90, 74, 0.05);
+        }
+
+        .calendar-day.selected {
+            background: var(--primary);
+            color: var(--white);
+            border-color: var(--primary);
+        }
+
+        .calendar-day.today {
+            border-color: var(--accent);
+            font-weight: 700;
+        }
+
+        .calendar-day.disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+        }
+
+        .calendar-day.other-month {
+            opacity: 0.3;
+        }
+
+        .time-slots {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+            gap: 0.75rem;
+            margin-bottom: 2rem;
+        }
+
+        .time-slot {
+            padding: 0.875rem;
+            border: 2px solid var(--border);
+            border-radius: 8px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 600;
+        }
+
+        .time-slot:hover:not(.disabled) {
+            border-color: var(--primary);
+            background: rgba(45, 90, 74, 0.05);
+        }
+
+        .time-slot.selected {
+            background: var(--primary);
+            color: var(--white);
+            border-color: var(--primary);
+        }
+
+        .time-slot.disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+        }
+
+        /* Alert */
+        .alert {
+            padding: 1rem 1.5rem;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeOut {
+            from {
+                opacity: 1;
+            }
+            to {
+                opacity: 0;
+            }
+        }
+
+        .alert-success {
+            background: #D1E7DD;
+            color: #0F5132;
+            border: 2px solid #A3CFBB;
+        }
+
+        .alert-info {
+            background: #CFE2FF;
+            color: #084298;
+            border: 2px solid #9EC5FE;
+        }
+
+        .alert-warning {
+            background: #FFF3CD;
+            color: #856404;
+            border: 2px solid #FFE69C;
+        }
+
+        /* Stats Cards */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: var(--white);
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            padding: 1.5rem;
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--primary);
+            font-family: 'Crimson Pro', serif;
+        }
+
+        .stat-label {
+            color: var(--text-light);
+            font-size: 0.9rem;
+            margin-top: 0.5rem;
+        }
+
+        /* Info Box */
+        .info-box {
+            background: rgba(45, 90, 74, 0.05);
+            border: 2px solid var(--primary);
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .info-box h3 {
+            font-family: 'Crimson Pro', serif;
+            color: var(--primary);
+            margin-bottom: 0.5rem;
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 3rem 1rem;
+            color: var(--text-light);
+        }
+
+        .empty-icon {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+            opacity: 0.5;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .header-content {
+                flex-direction: column;
+                gap: 1rem;
+            }
+
+            .header-actions {
+                width: 100%;
+                justify-content: center;
+                flex-wrap: wrap;
+            }
+
+            .admin-panel {
+                padding: 1.5rem;
+            }
+
+            .reservation-card {
+                grid-template-columns: 1fr;
+                gap: 1rem;
+            }
+
+            .services-grid,
+            .service-selector {
+                grid-template-columns: 1fr;
+            }
+
+            .tabs {
+                overflow-x: scroll;
+            }
+
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Loading */
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: white;
+            animation: spin 1s ease-in-out infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Hidden */
+        .hidden {
+            display: none !important;
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <div class="header">
+        <div class="header-content">
+            <div class="logo-section">
+                <div class="logo" id="businessLogo">📅</div>
+                <h1 class="business-name" id="businessName">Mi Negocio</h1>
+            </div>
+            <div class="header-actions">
+                <button class="btn btn-secondary btn-sm" id="adminToggle">⚙️ Panel Admin</button>
+                <button class="btn btn-primary" id="newBookingBtn">📅 Nueva Reserva</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Login Modal -->
+    <div id="loginModal" class="hidden" style="
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.7);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        z-index: 1000;
+    ">
+        <div style="
+            background: var(--white);
+            padding: 3rem;
+            border-radius: 16px;
+            max-width: 400px;
+            width: 90%;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        ">
+            <h2 style="
+                font-family: 'Crimson Pro', serif;
+                font-size: 2rem;
+                margin-bottom: 1.5rem;
+                color: var(--text);
+                text-align: center;
+            ">🔐 Acceso Administrador</h2>
+            
+            <div id="loginForm">
+                <div class="form-group">
+                    <label>Contraseña</label>
+                    <input type="password" id="loginPassword" placeholder="Ingresa tu contraseña" style="width: 100%;">
+                </div>
+                <button class="btn btn-primary" onclick="attemptLogin()" style="width: 100%; justify-content: center;">Acceder</button>
+                <p style="text-align: center; margin-top: 1rem; color: var(--text-light); font-size: 0.9rem;">
+                    <a href="?mode=customer" style="color: var(--primary); text-decoration: none;">← Volver a reservas</a>
+                </p>
+            </div>
+
+            <div id="setupForm" class="hidden">
+                <p style="color: var(--text-light); margin-bottom: 1.5rem; text-align: center;">
+                    Es tu primera vez. Crea una contraseña para proteger el panel de administración.
+                </p>
+                <div class="form-group">
+                    <label>Crear Contraseña</label>
+                    <input type="password" id="setupPassword1" placeholder="Mínimo 6 caracteres">
+                </div>
+                <div class="form-group">
+                    <label>Confirmar Contraseña</label>
+                    <input type="password" id="setupPassword2" placeholder="Repite la contraseña">
+                </div>
+                <button class="btn btn-primary" onclick="setupPassword()" style="width: 100%; justify-content: center;">Crear Contraseña</button>
+            </div>
+
+            <div id="loginError" class="hidden" style="
+                background: #F8D7DA;
+                color: #842029;
+                padding: 0.75rem;
+                border-radius: 8px;
+                margin-top: 1rem;
+                text-align: center;
+                font-size: 0.9rem;
+            "></div>
+        </div>
+    </div>
+
+    <div class="container">
+        <!-- Admin Panel -->
+        <div class="admin-panel" id="adminPanel">
+            <h2 class="admin-title">Panel de Administración</h2>
+
+            <!-- Tabs -->
+            <div class="tabs">
+                <button class="tab active" onclick="switchTab('config')">⚙️ Configuración</button>
+                <button class="tab" onclick="switchTab('services')">💼 Servicios</button>
+                <button class="tab" onclick="switchTab('schedule')">🕐 Horarios</button>
+                <button class="tab" onclick="switchTab('reservations')">📋 Reservas</button>
+                <button class="tab" onclick="switchTab('share')">🔗 Compartir</button>
+                <button class="tab" onclick="switchTab('data')">💾 Datos</button>
+            </div>
+
+            <!-- Config Tab -->
+            <div class="tab-content active" id="config">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Nombre del Negocio</label>
+                        <input type="text" id="configBusinessName" placeholder="Ej: Salón de Belleza Rosa">
+                    </div>
+                    <div class="form-group">
+                        <label>WhatsApp (con código país)</label>
+                        <input type="tel" id="configWhatsapp" placeholder="Ej: +34612345678">
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Emoji/Logo</label>
+                        <input type="text" id="configEmoji" placeholder="Ej: 💇‍♀️" maxlength="2">
+                    </div>
+                    <div class="form-group">
+                        <label>Color Principal</label>
+                        <input type="color" id="configColor">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Descripción del Negocio</label>
+                    <textarea id="configDescription" placeholder="Breve descripción de tu negocio..." rows="3"></textarea>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Duración por defecto (minutos)</label>
+                        <input type="number" id="configDefaultDuration" placeholder="60" min="15" step="15">
+                    </div>
+                    <div class="form-group">
+                        <label>Tiempo entre citas (minutos)</label>
+                        <input type="number" id="configBuffer" placeholder="15" min="0" step="5">
+                    </div>
+                </div>
+
+                <button class="btn btn-primary" onclick="saveConfig()">💾 Guardar Configuración</button>
+
+                <hr style="margin: 2rem 0; border: none; border-top: 1px solid var(--border);">
+
+                <h3 style="font-family: 'Crimson Pro', serif; font-size: 1.5rem; margin-bottom: 1rem;">Seguridad</h3>
+                
+                <div class="form-group">
+                    <label>Cambiar Contraseña de Administrador</label>
+                    <input type="password" id="newPasswordAdmin" placeholder="Nueva contraseña (mín. 6 caracteres)">
+                </div>
+                <div class="form-group">
+                    <input type="password" id="confirmPasswordAdmin" placeholder="Confirmar nueva contraseña">
+                </div>
+                <button class="btn btn-secondary" onclick="changePassword()">🔐 Cambiar Contraseña</button>
+            </div>
+
+            <!-- Services Tab -->
+            <div class="tab-content" id="services">
+                <div class="info-box">
+                    <h3>Gestión de Servicios</h3>
+                    <p>Agrega los servicios que ofreces con su precio y duración. Los clientes podrán elegir entre estos servicios al hacer una reserva.</p>
+                </div>
+
+                <div class="form-group">
+                    <label>Nombre del Servicio</label>
+                    <input type="text" id="serviceName" placeholder="Ej: Corte de Cabello">
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Precio (€)</label>
+                        <input type="number" id="servicePrice" placeholder="25" min="0" step="0.5">
+                    </div>
+                    <div class="form-group">
+                        <label>Duración (minutos)</label>
+                        <input type="number" id="serviceDuration" placeholder="60" min="15" step="15">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Descripción (opcional)</label>
+                    <textarea id="serviceDescription" placeholder="Breve descripción del servicio..." rows="2"></textarea>
+                </div>
+
+                <button class="btn btn-primary" onclick="addService()">➕ Agregar Servicio</button>
+
+                <div class="services-grid" id="servicesList"></div>
+            </div>
+
+            <!-- Schedule Tab -->
+            <div class="tab-content" id="schedule">
+                <div class="info-box">
+                    <h3>Configuración de Horarios</h3>
+                    <p>Define los días y horarios en los que aceptas reservas. Los clientes solo podrán reservar en estos horarios.</p>
+                </div>
+
+                <div class="schedule-grid" id="scheduleList"></div>
+            </div>
+
+            <!-- Reservations Tab -->
+            <div class="tab-content" id="reservations">
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-value" id="statTotal">0</div>
+                        <div class="stat-label">Total Reservas</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="statPending">0</div>
+                        <div class="stat-label">Pendientes</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="statConfirmed">0</div>
+                        <div class="stat-label">Confirmadas</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="statToday">0</div>
+                        <div class="stat-label">Hoy</div>
+                    </div>
+                </div>
+
+                <div class="reservations-list" id="reservationsList"></div>
+            </div>
+
+            <!-- Share Tab -->
+            <div class="tab-content" id="share">
+                <div class="info-box">
+                    <h3>Comparte tu sistema de reservas</h3>
+                    <p>Genera un enlace directo para que tus clientes puedan hacer reservas. También puedes descargar un código QR para imprimir o compartir en redes sociales.</p>
+                </div>
+
+                <div class="form-group">
+                    <label>Enlace para Clientes</label>
+                    <div style="display: flex; gap: 0.5rem;">
+                        <input type="text" id="shareLink" readonly style="flex: 1;">
+                        <button class="btn btn-primary" onclick="copyLink()">📋 Copiar</button>
+                    </div>
+                    <p style="color: var(--text-light); font-size: 0.9rem; margin-top: 0.5rem;">Los clientes que accedan con este enlace solo verán el formulario de reservas</p>
+                </div>
+
+                <div class="form-group">
+                    <button class="btn btn-accent" onclick="generateShareLink()">🔄 Generar Enlace</button>
+                </div>
+
+                <hr style="margin: 2rem 0; border: none; border-top: 1px solid var(--border);">
+
+                <div class="form-group">
+                    <label>Código QR</label>
+                    <div style="text-align: center; padding: 2rem; background: var(--bg); border-radius: 12px; border: 2px solid var(--border);">
+                        <div id="qrcode" style="display: inline-block;"></div>
+                        <p style="color: var(--text-light); margin-top: 1rem;">Comparte este QR en tu negocio o redes sociales</p>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <button class="btn btn-primary" onclick="downloadQR()">💾 Descargar QR</button>
+                </div>
+            </div>
+
+            <!-- Data Tab -->
+            <div class="tab-content" id="data">
+                <div class="info-box">
+                    <h3>Gestión de Datos</h3>
+                    <p>Exporta tus datos para hacer respaldo o importa configuración previa. <strong>Importante:</strong> Al resetear se perderán todos los datos.</p>
+                </div>
+
+                <div class="form-group">
+                    <button class="btn btn-primary" onclick="exportData()">📥 Exportar Datos</button>
+                </div>
+
+                <div class="form-group">
+                    <label>Importar Datos</label>
+                    <input type="file" id="importFile" accept=".json">
+                    <button class="btn btn-secondary" onclick="importData()" style="margin-top: 0.5rem;">📤 Importar</button>
+                </div>
+
+                <hr style="margin: 2rem 0; border: none; border-top: 1px solid var(--border);">
+
+                <div class="form-group">
+                    <button class="btn btn-danger" onclick="resetData()">🗑️ Resetear Todo</button>
+                    <p style="color: var(--text-light); font-size: 0.9rem; margin-top: 0.5rem;">Esta acción eliminará todos los datos permanentemente</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Customer Booking View -->
+        <div class="booking-section" id="bookingSection">
+            <h2 class="section-title">Reserva tu Cita</h2>
+
+            <!-- Step 1: Service Selection -->
+            <div id="step1">
+                <h3 style="margin-bottom: 1rem; color: var(--text-light);">1. Selecciona un servicio</h3>
+                <div class="service-selector" id="serviceSelector"></div>
+            </div>
+
+            <!-- Step 2: Date Selection -->
+            <div id="step2" class="hidden">
+                <h3 style="margin-bottom: 1rem; color: var(--text-light);">2. Elige fecha y hora</h3>
+                
+                <div class="calendar-container">
+                    <div class="calendar-header">
+                        <div class="calendar-month" id="calendarMonth"></div>
+                        <div class="calendar-nav">
+                            <button class="btn btn-sm btn-secondary" onclick="previousMonth()">◀</button>
+                            <button class="btn btn-sm btn-secondary" onclick="nextMonth()">▶</button>
+                        </div>
+                    </div>
+                    <div class="calendar-grid" id="calendarGrid"></div>
+                </div>
+
+                <div id="timeSlotsContainer" class="hidden">
+                    <h4 style="margin-bottom: 1rem;">Horarios disponibles</h4>
+                    <div class="time-slots" id="timeSlots"></div>
+                </div>
+
+                <button class="btn btn-secondary" onclick="backToServices()">← Volver a servicios</button>
+            </div>
+
+            <!-- Step 3: Customer Info -->
+            <div id="step3" class="hidden">
+                <h3 style="margin-bottom: 1rem; color: var(--text-light);">3. Tus datos</h3>
+
+                <div class="form-group">
+                    <label>Nombre completo</label>
+                    <input type="text" id="customerName" placeholder="Tu nombre">
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Teléfono</label>
+                        <input type="tel" id="customerPhone" placeholder="+34 612 345 678">
+                    </div>
+                    <div class="form-group">
+                        <label>Email (opcional)</label>
+                        <input type="email" id="customerEmail" placeholder="tu@email.com">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Notas adicionales (opcional)</label>
+                    <textarea id="customerNotes" placeholder="Alguna indicación especial..." rows="3"></textarea>
+                </div>
+
+                <div style="display: flex; gap: 1rem; margin-top: 1.5rem;">
+                    <button class="btn btn-secondary" onclick="backToDateTime()">← Volver</button>
+                    <button class="btn btn-primary" onclick="confirmBooking()">✅ Confirmar Reserva</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- QR Code Library -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+    <script>
+        // Data Structure
+        let bookingData = {
+            config: {
+                businessName: 'Mi Negocio',
+                whatsapp: '',
+                emoji: '📅',
+                color: '#2D5A4A',
+                description: '',
+                defaultDuration: 60,
+                buffer: 15
+            },
+            auth: {
+                passwordHash: null, // SHA-256 hash of password
+                isAuthenticated: false
+            },
+            services: [],
+            schedule: {
+                lunes: { enabled: true, start: '09:00', end: '18:00' },
+                martes: { enabled: true, start: '09:00', end: '18:00' },
+                miercoles: { enabled: true, start: '09:00', end: '18:00' },
+                jueves: { enabled: true, start: '09:00', end: '18:00' },
+                viernes: { enabled: true, start: '09:00', end: '18:00' },
+                sabado: { enabled: false, start: '09:00', end: '14:00' },
+                domingo: { enabled: false, start: '09:00', end: '14:00' }
+            },
+            reservations: []
+        };
+
+        // Booking state
+        let currentBooking = {
+            serviceId: null,
+            date: null,
+            time: null,
+            customer: {}
+        };
+
+        let currentMonth = new Date();
+
+        // Initialize
+        function init() {
+            loadData();
+            updateDisplay();
+            renderSchedule();
+            
+            // Check URL parameter
+            const params = new URLSearchParams(window.location.search);
+            const isCustomerMode = params.get('mode') === 'customer';
+            
+            if (isCustomerMode) {
+                // Customer mode - hide admin completely
+                document.getElementById('adminPanel').style.display = 'none';
+                document.getElementById('adminToggle').style.display = 'none';
+            } else {
+                // Admin mode - check authentication
+                checkAdminAccess();
+            }
+        }
+
+        function checkAdminAccess() {
+            // Ensure auth object exists
+            if (!bookingData.auth) {
+                bookingData.auth = { passwordHash: null, isAuthenticated: false };
+            }
+
+            // If no password set, show setup
+            if (!bookingData.auth.passwordHash) {
+                showLoginModal(true);
+                return;
+            }
+
+            // Check if already authenticated in this session
+            const sessionAuth = sessionStorage.getItem('adminAuthenticated');
+            if (sessionAuth === 'true') {
+                bookingData.auth.isAuthenticated = true;
+                return;
+            }
+
+            // Not authenticated - show login
+            showLoginModal(false);
+            document.getElementById('adminPanel').style.display = 'none';
+        }
+
+        function showLoginModal(isSetup) {
+            const modal = document.getElementById('loginModal');
+            const loginForm = document.getElementById('loginForm');
+            const setupForm = document.getElementById('setupForm');
+            
+            modal.classList.remove('hidden');
+            
+            if (isSetup) {
+                loginForm.classList.add('hidden');
+                setupForm.classList.remove('hidden');
+            } else {
+                loginForm.classList.remove('hidden');
+                setupForm.classList.add('hidden');
+            }
+        }
+
+        function hideLoginModal() {
+            document.getElementById('loginModal').classList.add('hidden');
+            document.getElementById('loginError').classList.add('hidden');
+        }
+
+        // SHA-256 hash function
+        async function hashPassword(password) {
+            const encoder = new TextEncoder();
+            const data = encoder.encode(password);
+            const hashBuffer = await crypto.subtle.digest('SHA-256', data);
+            const hashArray = Array.from(new Uint8Array(hashBuffer));
+            return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+        }
+
+        async function setupPassword() {
+            const pass1 = document.getElementById('setupPassword1').value;
+            const pass2 = document.getElementById('setupPassword2').value;
+            const errorDiv = document.getElementById('loginError');
+
+            if (pass1.length < 6) {
+                errorDiv.textContent = '⚠️ La contraseña debe tener al menos 6 caracteres';
+                errorDiv.classList.remove('hidden');
+                return;
+            }
+
+            if (pass1 !== pass2) {
+                errorDiv.textContent = '⚠️ Las contraseñas no coinciden';
+                errorDiv.classList.remove('hidden');
+                return;
+            }
+
+            // Ensure auth object exists
+            if (!bookingData.auth) {
+                bookingData.auth = { passwordHash: null, isAuthenticated: false };
+            }
+
+            // Hash and save
+            const hash = await hashPassword(pass1);
+            bookingData.auth.passwordHash = hash;
+            bookingData.auth.isAuthenticated = true;
+            saveData();
+
+            // Set session
+            sessionStorage.setItem('adminAuthenticated', 'true');
+
+            // Clear form
+            document.getElementById('setupPassword1').value = '';
+            document.getElementById('setupPassword2').value = '';
+
+            hideLoginModal();
+            document.getElementById('adminPanel').style.display = 'block';
+            showAlert('✅ Contraseña creada correctamente', 'success');
+        }
+
+        async function attemptLogin() {
+            const password = document.getElementById('loginPassword').value;
+            const errorDiv = document.getElementById('loginError');
+
+            if (!password) {
+                errorDiv.textContent = '⚠️ Ingresa la contraseña';
+                errorDiv.classList.remove('hidden');
+                return;
+            }
+
+            // Ensure auth object exists
+            if (!bookingData.auth) {
+                bookingData.auth = { passwordHash: null, isAuthenticated: false };
+            }
+
+            const hash = await hashPassword(password);
+
+            if (hash === bookingData.auth.passwordHash) {
+                // Correct password
+                bookingData.auth.isAuthenticated = true;
+                sessionStorage.setItem('adminAuthenticated', 'true');
+                
+                document.getElementById('loginPassword').value = '';
+                hideLoginModal();
+                document.getElementById('adminPanel').style.display = 'block';
+                showAlert('✅ Acceso concedido', 'success');
+            } else {
+                // Wrong password
+                errorDiv.textContent = '⚠️ Contraseña incorrecta';
+                errorDiv.classList.remove('hidden');
+                document.getElementById('loginPassword').value = '';
+            }
+        }
+
+        // Save & Load
+        function saveData() {
+            localStorage.setItem('bookingSystemData', JSON.stringify(bookingData));
+        }
+
+        function loadData() {
+            const saved = localStorage.getItem('bookingSystemData');
+            if (saved) {
+                const parsed = JSON.parse(saved);
+                // Merge with default structure to ensure auth exists
+                bookingData = {
+                    ...bookingData,
+                    ...parsed,
+                    auth: parsed.auth || { passwordHash: null, isAuthenticated: false }
+                };
+            }
+        }
+
+        function updateDisplay() {
+            // Update header
+            document.getElementById('businessName').textContent = bookingData.config.businessName;
+            document.getElementById('businessLogo').textContent = bookingData.config.emoji;
+            
+            // Update config form
+            document.getElementById('configBusinessName').value = bookingData.config.businessName;
+            document.getElementById('configWhatsapp').value = bookingData.config.whatsapp;
+            document.getElementById('configEmoji').value = bookingData.config.emoji;
+            document.getElementById('configColor').value = bookingData.config.color;
+            document.getElementById('configDescription').value = bookingData.config.description;
+            document.getElementById('configDefaultDuration').value = bookingData.config.defaultDuration;
+            document.getElementById('configBuffer').value = bookingData.config.buffer;
+            
+            // Update colors
+            document.documentElement.style.setProperty('--primary', bookingData.config.color);
+            
+            // Display lists
+            displayServices();
+            displayReservations();
+            displayServiceSelector();
+            updateStats();
+        }
+
+        // Tabs
+        function switchTab(tabName) {
+            // Remove active from all
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(tc => tc.classList.remove('active'));
+            
+            // Add active to selected
+            event.target.classList.add('active');
+            document.getElementById(tabName).classList.add('active');
+        }
+
+        // Config
+        function saveConfig() {
+            bookingData.config.businessName = document.getElementById('configBusinessName').value;
+            bookingData.config.whatsapp = document.getElementById('configWhatsapp').value;
+            bookingData.config.emoji = document.getElementById('configEmoji').value;
+            bookingData.config.color = document.getElementById('configColor').value;
+            bookingData.config.description = document.getElementById('configDescription').value;
+            bookingData.config.defaultDuration = parseInt(document.getElementById('configDefaultDuration').value) || 60;
+            bookingData.config.buffer = parseInt(document.getElementById('configBuffer').value) || 15;
+            
+            saveData();
+            updateDisplay();
+            showAlert('✅ Configuración guardada', 'success');
+        }
+
+        // Services
+        function addService() {
+            const name = document.getElementById('serviceName').value.trim();
+            const price = parseFloat(document.getElementById('servicePrice').value) || 0;
+            const duration = parseInt(document.getElementById('serviceDuration').value) || bookingData.config.defaultDuration;
+            const description = document.getElementById('serviceDescription').value.trim();
+            
+            if (!name) {
+                showAlert('⚠️ Ingresa un nombre para el servicio', 'warning');
+                return;
+            }
+            
+            const service = {
+                id: Date.now(),
+                name,
+                price,
+                duration,
+                description
+            };
+            
+            bookingData.services.push(service);
+            saveData();
+            displayServices();
+            displayServiceSelector();
+            
+            // Clear form
+            document.getElementById('serviceName').value = '';
+            document.getElementById('servicePrice').value = '';
+            document.getElementById('serviceDuration').value = '';
+            document.getElementById('serviceDescription').value = '';
+            
+            showAlert('✅ Servicio agregado', 'success');
+        }
+
+        function deleteService(id) {
+            if (confirm('¿Eliminar este servicio?')) {
+                bookingData.services = bookingData.services.filter(s => s.id !== id);
+                saveData();
+                displayServices();
+                displayServiceSelector();
+                showAlert('✅ Servicio eliminado', 'success');
+            }
+        }
+
+        function displayServices() {
+            const list = document.getElementById('servicesList');
+            
+            if (bookingData.services.length === 0) {
+                list.innerHTML = '<div class="empty-state"><div class="empty-icon">💼</div><p>No hay servicios agregados</p></div>';
+                return;
+            }
+            
+            list.innerHTML = bookingData.services.map(service => `
+                <div class="service-card">
+                    <div class="service-header">
+                        <div class="service-name">${service.name}</div>
+                        <div class="service-price">€${service.price.toFixed(2)}</div>
+                    </div>
+                    <div class="service-duration">⏱️ ${service.duration} minutos</div>
+                    ${service.description ? `<p style="color: var(--text-light); font-size: 0.9rem; margin-top: 0.5rem;">${service.description}</p>` : ''}
+                    <div class="service-actions">
+                        <button class="btn btn-danger btn-sm" onclick="deleteService(${service.id})">🗑️ Eliminar</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Schedule
+        function renderSchedule() {
+            const list = document.getElementById('scheduleList');
+            const days = ['lunes', 'martes', 'miercoles', 'jueves', 'viernes', 'sabado', 'domingo'];
+            const dayNames = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo'];
+            
+            list.innerHTML = days.map((day, index) => {
+                const schedule = bookingData.schedule[day];
+                return `
+                    <div class="schedule-day">
+                        <div class="schedule-day-header">
+                            <div class="day-name">${dayNames[index]}</div>
+                            <label class="toggle-switch">
+                                <input type="checkbox" ${schedule.enabled ? 'checked' : ''} onchange="toggleDay('${day}')">
+                                <span class="slider"></span>
+                            </label>
+                        </div>
+                        ${schedule.enabled ? `
+                            <div class="time-inputs">
+                                <div class="form-group">
+                                    <label>Apertura</label>
+                                    <input type="time" value="${schedule.start}" onchange="updateSchedule('${day}', 'start', this.value)">
+                                </div>
+                                <div class="form-group">
+                                    <label>Cierre</label>
+                                    <input type="time" value="${schedule.end}" onchange="updateSchedule('${day}', 'end', this.value)">
+                                </div>
+                            </div>
+                        ` : '<p style="color: var(--text-light); margin-top: 0.5rem;">Cerrado</p>'}
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function toggleDay(day) {
+            bookingData.schedule[day].enabled = !bookingData.schedule[day].enabled;
+            saveData();
+            renderSchedule();
+        }
+
+        function updateSchedule(day, field, value) {
+            bookingData.schedule[day][field] = value;
+            saveData();
+        }
+
+        // Reservations Management
+        function displayReservations() {
+            const list = document.getElementById('reservationsList');
+            
+            if (bookingData.reservations.length === 0) {
+                list.innerHTML = '<div class="empty-state"><div class="empty-icon">📋</div><p>No hay reservas registradas</p></div>';
+                return;
+            }
+            
+            // Sort by date
+            const sorted = [...bookingData.reservations].sort((a, b) => {
+                const dateA = new Date(a.date + ' ' + a.time);
+                const dateB = new Date(b.date + ' ' + b.time);
+                return dateB - dateA;
+            });
+            
+            list.innerHTML = sorted.map(reservation => {
+                const service = bookingData.services.find(s => s.id === reservation.serviceId);
+                const date = new Date(reservation.date);
+                const day = date.getDate();
+                const month = date.toLocaleDateString('es', { month: 'short' });
+                
+                return `
+                    <div class="reservation-card">
+                        <div class="reservation-date">
+                            <div class="reservation-day">${day}</div>
+                            <div class="reservation-month">${month}</div>
+                        </div>
+                        <div class="reservation-info">
+                            <div class="reservation-customer">👤 ${reservation.customer.name}</div>
+                            <div class="reservation-service">💼 ${service ? service.name : 'Servicio eliminado'}</div>
+                            <div class="reservation-details">
+                                🕐 ${reservation.time} | 📞 ${reservation.customer.phone}
+                                ${reservation.customer.notes ? `<br>📝 ${reservation.customer.notes}` : ''}
+                            </div>
+                            <span class="status-badge status-${reservation.status}">${getStatusText(reservation.status)}</span>
+                        </div>
+                        <div class="reservation-actions">
+                            ${reservation.status === 'pending' ? `
+                                <button class="btn btn-sm btn-primary" onclick="confirmReservation(${reservation.id})">✅ Confirmar</button>
+                            ` : ''}
+                            <button class="btn btn-sm btn-secondary" onclick="contactCustomer(${reservation.id})">💬 WhatsApp</button>
+                            <button class="btn btn-sm btn-danger" onclick="cancelReservation(${reservation.id})">❌</button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function getStatusText(status) {
+            const texts = {
+                pending: 'Pendiente',
+                confirmed: 'Confirmada',
+                cancelled: 'Cancelada'
+            };
+            return texts[status] || status;
+        }
+
+        function confirmReservation(id) {
+            const reservation = bookingData.reservations.find(r => r.id === id);
+            if (reservation) {
+                reservation.status = 'confirmed';
+                saveData();
+                displayReservations();
+                updateStats();
+                showAlert('✅ Reserva confirmada', 'success');
+            }
+        }
+
+        function cancelReservation(id) {
+            if (confirm('¿Cancelar esta reserva?')) {
+                const reservation = bookingData.reservations.find(r => r.id === id);
+                if (reservation) {
+                    reservation.status = 'cancelled';
+                    saveData();
+                    displayReservations();
+                    updateStats();
+                    showAlert('✅ Reserva cancelada', 'success');
+                }
+            }
+        }
+
+        function contactCustomer(id) {
+            const reservation = bookingData.reservations.find(r => r.id === id);
+            if (!reservation || !bookingData.config.whatsapp) {
+                showAlert('⚠️ Configura tu WhatsApp primero', 'warning');
+                return;
+            }
+            
+            const service = bookingData.services.find(s => s.id === reservation.serviceId);
+            const message = `Hola ${reservation.customer.name}, te escribo de ${bookingData.config.businessName} sobre tu reserva:\n\n📅 Fecha: ${reservation.date}\n🕐 Hora: ${reservation.time}\n💼 Servicio: ${service ? service.name : 'N/A'}\n\n¿Confirmas tu asistencia?`;
+            
+            const url = `https://wa.me/${bookingData.config.whatsapp.replace(/[^0-9]/g, '')}?text=${encodeURIComponent(message)}`;
+            window.open(url, '_blank');
+        }
+
+        function updateStats() {
+            const total = bookingData.reservations.length;
+            const pending = bookingData.reservations.filter(r => r.status === 'pending').length;
+            const confirmed = bookingData.reservations.filter(r => r.status === 'confirmed').length;
+            
+            const today = new Date().toISOString().split('T')[0];
+            const todayReservations = bookingData.reservations.filter(r => r.date === today && r.status !== 'cancelled').length;
+            
+            document.getElementById('statTotal').textContent = total;
+            document.getElementById('statPending').textContent = pending;
+            document.getElementById('statConfirmed').textContent = confirmed;
+            document.getElementById('statToday').textContent = todayReservations;
+        }
+
+        // Customer Booking Flow
+        function displayServiceSelector() {
+            const selector = document.getElementById('serviceSelector');
+            
+            if (bookingData.services.length === 0) {
+                selector.innerHTML = '<div class="empty-state"><p>No hay servicios disponibles en este momento</p></div>';
+                return;
+            }
+            
+            selector.innerHTML = bookingData.services.map(service => `
+                <div class="service-option ${currentBooking.serviceId === service.id ? 'selected' : ''}" onclick="selectService(${service.id})">
+                    <div style="font-size: 1.3rem; font-weight: 600; margin-bottom: 0.5rem;">${service.name}</div>
+                    <div style="color: var(--primary); font-size: 1.2rem; font-weight: 700;">€${service.price.toFixed(2)}</div>
+                    <div style="color: var(--text-light); font-size: 0.9rem; margin-top: 0.5rem;">⏱️ ${service.duration} min</div>
+                    ${service.description ? `<p style="color: var(--text-light); font-size: 0.85rem; margin-top: 0.5rem;">${service.description}</p>` : ''}
+                </div>
+            `).join('');
+        }
+
+        function selectService(serviceId) {
+            currentBooking.serviceId = serviceId;
+            displayServiceSelector();
+            
+            // Show next step
+            document.getElementById('step1').classList.add('hidden');
+            document.getElementById('step2').classList.remove('hidden');
+            renderCalendar();
+        }
+
+        function backToServices() {
+            currentBooking.date = null;
+            currentBooking.time = null;
+            document.getElementById('step2').classList.add('hidden');
+            document.getElementById('step1').classList.remove('hidden');
+            document.getElementById('timeSlotsContainer').classList.add('hidden');
+        }
+
+        function backToDateTime() {
+            document.getElementById('step3').classList.add('hidden');
+            document.getElementById('step2').classList.remove('hidden');
+        }
+
+        // Calendar
+        function renderCalendar() {
+            const year = currentMonth.getFullYear();
+            const month = currentMonth.getMonth();
+            
+            // Month name
+            document.getElementById('calendarMonth').textContent = currentMonth.toLocaleDateString('es', { month: 'long', year: 'numeric' });
+            
+            // Calendar grid
+            const grid = document.getElementById('calendarGrid');
+            
+            // Day headers
+            const dayHeaders = ['L', 'M', 'X', 'J', 'V', 'S', 'D'];
+            let html = dayHeaders.map(d => `<div class="calendar-day-header">${d}</div>`).join('');
+            
+            // Get first day of month (0 = Sunday, adjust to Monday = 0)
+            const firstDay = new Date(year, month, 1);
+            let startDay = firstDay.getDay() - 1;
+            if (startDay === -1) startDay = 6;
+            
+            // Days in month
+            const daysInMonth = new Date(year, month + 1, 0).getDate();
+            const daysInPrevMonth = new Date(year, month, 0).getDate();
+            
+            // Previous month days
+            for (let i = startDay - 1; i >= 0; i--) {
+                html += `<div class="calendar-day other-month">${daysInPrevMonth - i}</div>`;
+            }
+            
+            // Current month days
+            const today = new Date();
+            const todayStr = today.toISOString().split('T')[0];
+            
+            for (let day = 1; day <= daysInMonth; day++) {
+                const date = new Date(year, month, day);
+                const dateStr = date.toISOString().split('T')[0];
+                const dayName = ['domingo', 'lunes', 'martes', 'miercoles', 'jueves', 'viernes', 'sabado'][date.getDay()];
+                const isEnabled = bookingData.schedule[dayName]?.enabled;
+                const isPast = date < today && dateStr !== todayStr;
+                
+                const classes = [
+                    'calendar-day',
+                    dateStr === todayStr ? 'today' : '',
+                    dateStr === currentBooking.date ? 'selected' : '',
+                    isPast || !isEnabled ? 'disabled' : ''
+                ].filter(Boolean).join(' ');
+                
+                html += `<div class="${classes}" onclick="selectDate('${dateStr}')">${day}</div>`;
+            }
+            
+            grid.innerHTML = html;
+        }
+
+        function previousMonth() {
+            currentMonth.setMonth(currentMonth.getMonth() - 1);
+            renderCalendar();
+        }
+
+        function nextMonth() {
+            currentMonth.setMonth(currentMonth.getMonth() + 1);
+            renderCalendar();
+        }
+
+        function selectDate(dateStr) {
+            const date = new Date(dateStr);
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+            
+            if (date < today && dateStr !== today.toISOString().split('T')[0]) return;
+            
+            const dayName = ['domingo', 'lunes', 'martes', 'miercoles', 'jueves', 'viernes', 'sabado'][date.getDay()];
+            if (!bookingData.schedule[dayName]?.enabled) return;
+            
+            currentBooking.date = dateStr;
+            renderCalendar();
+            renderTimeSlots(dateStr);
+            document.getElementById('timeSlotsContainer').classList.remove('hidden');
+        }
+
+        function renderTimeSlots(dateStr) {
+            const date = new Date(dateStr);
+            const dayName = ['domingo', 'lunes', 'martes', 'miercoles', 'jueves', 'viernes', 'sabado'][date.getDay()];
+            const schedule = bookingData.schedule[dayName];
+            
+            if (!schedule || !schedule.enabled) return;
+            
+            const service = bookingData.services.find(s => s.id === currentBooking.serviceId);
+            const duration = service ? service.duration : bookingData.config.defaultDuration;
+            const buffer = bookingData.config.buffer;
+            
+            // Generate time slots
+            const slots = [];
+            const [startHour, startMin] = schedule.start.split(':').map(Number);
+            const [endHour, endMin] = schedule.end.split(':').map(Number);
+            
+            let currentTime = startHour * 60 + startMin;
+            const endTime = endHour * 60 + endMin;
+            
+            while (currentTime + duration <= endTime) {
+                const hours = Math.floor(currentTime / 60);
+                const minutes = currentTime % 60;
+                const timeStr = `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}`;
+                
+                // Check if slot is available
+                const isBooked = bookingData.reservations.some(r => 
+                    r.date === dateStr && r.time === timeStr && r.status !== 'cancelled'
+                );
+                
+                slots.push({ time: timeStr, available: !isBooked });
+                currentTime += duration + buffer;
+            }
+            
+            const container = document.getElementById('timeSlots');
+            container.innerHTML = slots.map(slot => `
+                <div class="time-slot ${slot.available ? '' : 'disabled'} ${currentBooking.time === slot.time ? 'selected' : ''}" 
+                     onclick="${slot.available ? `selectTime('${slot.time}')` : ''}">
+                    ${slot.time}
+                </div>
+            `).join('');
+        }
+
+        function selectTime(time) {
+            currentBooking.time = time;
+            renderTimeSlots(currentBooking.date);
+            
+            // Show customer info step
+            setTimeout(() => {
+                document.getElementById('step2').classList.add('hidden');
+                document.getElementById('step3').classList.remove('hidden');
+            }, 300);
+        }
+
+        function confirmBooking() {
+            const name = document.getElementById('customerName').value.trim();
+            const phone = document.getElementById('customerPhone').value.trim();
+            const email = document.getElementById('customerEmail').value.trim();
+            const notes = document.getElementById('customerNotes').value.trim();
+            
+            if (!name || !phone) {
+                showAlert('⚠️ Por favor completa tu nombre y teléfono', 'warning');
+                return;
+            }
+            
+            const reservation = {
+                id: Date.now(),
+                serviceId: currentBooking.serviceId,
+                date: currentBooking.date,
+                time: currentBooking.time,
+                customer: { name, phone, email, notes },
+                status: 'pending',
+                createdAt: new Date().toISOString()
+            };
+            
+            bookingData.reservations.push(reservation);
+            saveData();
+            
+            // Send WhatsApp notification
+            sendBookingConfirmation(reservation);
+            
+            // Reset booking
+            resetBookingFlow();
+            
+            showAlert('✅ ¡Reserva confirmada! Te contactaremos pronto', 'success');
+            
+            // Update display
+            displayReservations();
+            updateStats();
+        }
+
+        function sendBookingConfirmation(reservation) {
+            if (!bookingData.config.whatsapp) return;
+            
+            const service = bookingData.services.find(s => s.id === reservation.serviceId);
+            
+            let message = `📅 *NUEVA RESERVA*\n\n`;
+            message += `🏢 *Negocio:* ${bookingData.config.businessName}\n`;
+            message += `👤 *Cliente:* ${reservation.customer.name}\n`;
+            message += `📞 *Teléfono:* ${reservation.customer.phone}\n`;
+            if (reservation.customer.email) message += `📧 *Email:* ${reservation.customer.email}\n`;
+            message += `\n💼 *Servicio:* ${service ? service.name : 'N/A'}\n`;
+            message += `💰 *Precio:* €${service ? service.price.toFixed(2) : '0.00'}\n`;
+            message += `📅 *Fecha:* ${reservation.date}\n`;
+            message += `🕐 *Hora:* ${reservation.time}\n`;
+            if (reservation.customer.notes) message += `\n📝 *Notas:* ${reservation.customer.notes}\n`;
+            message += `\n✅ Por favor confirma la reserva.`;
+            
+            const url = `https://wa.me/${bookingData.config.whatsapp.replace(/[^0-9]/g, '')}?text=${encodeURIComponent(message)}`;
+            window.open(url, '_blank');
+        }
+
+        function resetBookingFlow() {
+            currentBooking = { serviceId: null, date: null, time: null, customer: {} };
+            document.getElementById('step1').classList.remove('hidden');
+            document.getElementById('step2').classList.add('hidden');
+            document.getElementById('step3').classList.add('hidden');
+            document.getElementById('timeSlotsContainer').classList.add('hidden');
+            
+            // Clear form
+            document.getElementById('customerName').value = '';
+            document.getElementById('customerPhone').value = '';
+            document.getElementById('customerEmail').value = '';
+            document.getElementById('customerNotes').value = '';
+            
+            displayServiceSelector();
+        }
+
+        // Data Management
+        function exportData() {
+            const dataStr = JSON.stringify(bookingData, null, 2);
+            const blob = new Blob([dataStr], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = `reservas-backup-${Date.now()}.json`;
+            link.click();
+            showAlert('✅ Datos exportados correctamente', 'success');
+        }
+
+        function importData() {
+            const file = document.getElementById('importFile').files[0];
+            if (!file) {
+                showAlert('⚠️ Selecciona un archivo', 'warning');
+                return;
+            }
+            
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const imported = JSON.parse(e.target.result);
+                    bookingData = imported;
+                    saveData();
+                    updateDisplay();
+                    renderSchedule();
+                    showAlert('✅ Datos importados correctamente', 'success');
+                    document.getElementById('importFile').value = '';
+                } catch (error) {
+                    showAlert('⚠️ Error: archivo no válido', 'warning');
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        function resetData() {
+            if (confirm('⚠️ ¿Estás seguro? Se eliminarán TODOS los datos permanentemente.')) {
+                if (confirm('⚠️ ÚLTIMA ADVERTENCIA: Esta acción no se puede deshacer. ¿Continuar?')) {
+                    localStorage.clear();
+                    location.reload();
+                }
+            }
+        }
+
+        // UI Helpers
+        function showAlert(message, type) {
+            const alert = document.createElement('div');
+            alert.className = `alert alert-${type}`;
+            alert.textContent = message;
+            
+            const container = document.querySelector('.container');
+            container.insertBefore(alert, container.firstChild);
+            
+            setTimeout(() => {
+                alert.style.animation = 'fadeOut 0.3s ease';
+                setTimeout(() => alert.remove(), 300);
+            }, 3000);
+        }
+
+        // Change Password
+        async function changePassword() {
+            const newPass = document.getElementById('newPasswordAdmin').value;
+            const confirmPass = document.getElementById('confirmPasswordAdmin').value;
+
+            if (!newPass || newPass.length < 6) {
+                showAlert('⚠️ La contraseña debe tener al menos 6 caracteres', 'warning');
+                return;
+            }
+
+            if (newPass !== confirmPass) {
+                showAlert('⚠️ Las contraseñas no coinciden', 'warning');
+                return;
+            }
+
+            // Ensure auth object exists
+            if (!bookingData.auth) {
+                bookingData.auth = { passwordHash: null, isAuthenticated: false };
+            }
+
+            const hash = await hashPassword(newPass);
+            bookingData.auth.passwordHash = hash;
+            saveData();
+
+            document.getElementById('newPasswordAdmin').value = '';
+            document.getElementById('confirmPasswordAdmin').value = '';
+
+            showAlert('✅ Contraseña cambiada correctamente', 'success');
+        }
+
+        // Share Functions
+        function generateShareLink() {
+            const baseUrl = window.location.origin + window.location.pathname;
+            const shareUrl = baseUrl + '?mode=customer';
+            document.getElementById('shareLink').value = shareUrl;
+            
+            // Generate QR
+            const qrContainer = document.getElementById('qrcode');
+            qrContainer.innerHTML = '';
+            
+            new QRCode(qrContainer, {
+                text: shareUrl,
+                width: 200,
+                height: 200,
+                colorDark: bookingData.config.color,
+                colorLight: '#ffffff',
+                correctLevel: QRCode.CorrectLevel.H
+            });
+            
+            showAlert('✅ Enlace y código QR generados', 'success');
+        }
+
+        function copyLink() {
+            const input = document.getElementById('shareLink');
+            if (!input.value) {
+                showAlert('⚠️ Primero genera el enlace', 'warning');
+                return;
+            }
+            
+            input.select();
+            input.setSelectionRange(0, 99999); // For mobile
+            
+            try {
+                document.execCommand('copy');
+                showAlert('✅ Enlace copiado al portapapeles', 'success');
+            } catch (err) {
+                // Fallback for modern browsers
+                navigator.clipboard.writeText(input.value).then(() => {
+                    showAlert('✅ Enlace copiado al portapapeles', 'success');
+                }).catch(() => {
+                    showAlert('⚠️ No se pudo copiar el enlace', 'warning');
+                });
+            }
+        }
+
+        function downloadQR() {
+            const canvas = document.querySelector('#qrcode canvas');
+            if (!canvas) {
+                showAlert('⚠️ Primero genera el código QR', 'warning');
+                return;
+            }
+            
+            try {
+                const url = canvas.toDataURL('image/png');
+                const link = document.createElement('a');
+                link.download = `qr-reservas-${bookingData.config.businessName.replace(/\s+/g, '-').toLowerCase()}.png`;
+                link.href = url;
+                link.click();
+                showAlert('✅ Código QR descargado', 'success');
+            } catch (err) {
+                showAlert('⚠️ Error al descargar el código QR', 'warning');
+            }
+        }
+
+        // Event Listeners
+        document.getElementById('adminToggle').addEventListener('click', () => {
+            // Ensure auth object exists
+            if (!bookingData.auth) {
+                bookingData.auth = { passwordHash: null, isAuthenticated: false };
+            }
+
+            // Check authentication first
+            if (!bookingData.auth.isAuthenticated) {
+                checkAdminAccess();
+                return;
+            }
+
+            const panel = document.getElementById('adminPanel');
+            panel.style.display = panel.style.display === 'none' ? 'block' : 'none';
+        });
+
+        document.getElementById('newBookingBtn').addEventListener('click', () => {
+            document.getElementById('adminPanel').style.display = 'none';
+            resetBookingFlow();
+            window.scrollTo({ top: document.getElementById('bookingSection').offsetTop - 100, behavior: 'smooth' });
+        });
+
+        // Enter key support for login
+        document.getElementById('loginPassword')?.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') attemptLogin();
+        });
+
+        document.getElementById('setupPassword2')?.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') setupPassword();
+        });
+
+        // Initialize on load
+        window.addEventListener('load', init);
+    </script>
+</body>
+</html>
